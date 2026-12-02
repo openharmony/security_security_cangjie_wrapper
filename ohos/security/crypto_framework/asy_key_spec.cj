@@ -17,6 +17,7 @@
 
 package ohos.security.crypto_framework
 
+import ohos.array_buffer.UInt8Array
 import ohos.labels.APILevel
 import std.math.numeric.BigInt
 import std.deriving.Derive
@@ -453,7 +454,6 @@ private func asyKeySpecItemValue(item: AsyKeySpecItem): Int32 {
     throw IllegalArgumentException("The type is not supported.")
 }
 
-@Derive[ToString, Equatable]
 @!APILevel[
     since: "26.1.0",
     syscap: "SystemCapability.Security.CryptoFramework"
@@ -493,6 +493,89 @@ public enum ResultSpec {
         since: "26.1.0",
         syscap: "SystemCapability.Security.CryptoFramework"
     ]
-    Uint8ArrayValue(Array<UInt8>)
+    Uint8ArrayValue(UInt8Array)
     | ...
+}
+
+func uint8ArrayEquals(left: UInt8Array, right: UInt8Array): Bool {
+    if (left.length != right.length) {
+        return false
+    }
+    var i: Int64 = 0
+    while (i < left.length) {
+        if (left[i] != right[i]) {
+            return false
+        }
+        i += 1
+    }
+    true
+}
+
+func uint8ArrayToString(value: UInt8Array): String {
+    let builder = StringBuilder()
+    builder.append("[")
+    var i: Int64 = 0
+    while (i < value.length) {
+        if (i > 0) {
+            builder.append(", ")
+        }
+        builder.append(value[i].toString())
+        i += 1
+    }
+    builder.append("]")
+    builder.toString()
+}
+
+extend ResultSpec <: ToString {
+    /**
+     * Converts the ResultSpec to its string representation.
+     * @returns { String } A string representation of the ResultSpec.
+     */
+    @!APILevel[
+        since: "26.1.0",
+        syscap: "SystemCapability.Security.CryptoFramework"
+    ]
+    public func toString(): String {
+        match (this) {
+            case BigintValue(value) => "ResultSpec.BigintValue(${value})"
+            case Int32Value(value) => "ResultSpec.Int32Value(${value})"
+            case StringValue(value) => "ResultSpec.StringValue(${value})"
+            case Uint8ArrayValue(value) => "ResultSpec.Uint8ArrayValue(${uint8ArrayToString(value)})"
+            case _ => "invalid value"
+        }
+    }
+}
+
+extend ResultSpec <: Equatable<ResultSpec> {
+    /**
+     * Compares this ResultSpec with another for equality.
+     * @param { ResultSpec } other - The ResultSpec to compare with.
+     * @returns { Bool } True if both values are equal, false otherwise.
+     */
+    @!APILevel[
+        since: "26.1.0",
+        syscap: "SystemCapability.Security.CryptoFramework"
+    ]
+    public operator func ==(other: ResultSpec): Bool {
+        match ((this, other)) {
+            case (BigintValue(left), BigintValue(right)) => left == right
+            case (Int32Value(left), Int32Value(right)) => left == right
+            case (StringValue(left), StringValue(right)) => left == right
+            case (Uint8ArrayValue(left), Uint8ArrayValue(right)) => uint8ArrayEquals(left, right)
+            case _ => false
+        }
+    }
+
+    /**
+     * Compares this ResultSpec with another for inequality.
+     * @param { ResultSpec } other - The ResultSpec to compare with.
+     * @returns { Bool } True if both values are not equal, false otherwise.
+     */
+    @!APILevel[
+        since: "26.1.0",
+        syscap: "SystemCapability.Security.CryptoFramework"
+    ]
+    public operator func !=(other: ResultSpec): Bool {
+        !(this == other)
+    }
 }
