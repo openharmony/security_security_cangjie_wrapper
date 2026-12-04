@@ -15,6 +15,7 @@
 
 package ohos.security.crypto_framework
 
+import ohos.array_buffer.UInt8Array
 import ohos.labels.APILevel
 import ohos.business_exception.AsyncCallback
 
@@ -914,7 +915,7 @@ public class Verify {
         syscap: "SystemCapability.Security.CryptoFramework.Signature",
         throwexception: true
     ]
-    public func setVerifySpec(itemType: SignSpecItem, itemValue: Array<UInt8>): Unit {
+    public func setVerifySpec(itemType: SignSpecItem, itemValue: UInt8Array): Unit {
         return ()
     }
 
@@ -1035,6 +1036,6 @@ public enum ResultSpec {
         since: "26.1.0",
         syscap: "SystemCapability.Security.CryptoFramework"
     ]
-    Uint8ArrayValue(Array<UInt8>)
+    Uint8ArrayValue(UInt8Array)
     | ...
 }
